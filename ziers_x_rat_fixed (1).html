@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZIER-X-RAT</title>
+<style>
+:root{--blue:#3b82f6;--purple:#8b5cf6;--bg:#07090e;--text:#f8fafc;--muted:#94a3b8}
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);display:flex;justify-content:center;align-items:center;padding:20px;overflow-x:hidden}
+#matrix{position:fixed;inset:0;z-index:0;opacity:.13;pointer-events:none}
+.glow{position:fixed;width:300px;height:300px;border-radius:50%;filter:blur(110px);opacity:.3;z-index:0;pointer-events:none}
+.glow.one{background:#2563eb;top:-100px;left:-100px}.glow.two{background:#9333ea;bottom:-100px;right:-100px}
+.card{position:relative;z-index:2;width:100%;max-width:430px;padding:32px 25px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.12);border-radius:25px;backdrop-filter:blur(18px);box-shadow:0 20px 60px #0009;animation:appear .5s ease}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.logo{font-size:29px;font-weight:900;letter-spacing:2px;background:linear-gradient(135deg,#38bdf8,#818cf8,#c084fc);background-clip:text;-webkit-background-clip:text;color:transparent;margin:12px 0}
+.subtitle{color:var(--muted);font-size:13px;margin-bottom:24px;line-height:1.6}
+.badge{display:inline-block;padding:8px 14px;border-radius:30px;color:#60a5fa;background:#3b82f622;border:1px solid #3b82f655;font-size:12px;margin-bottom:14px}
+.input{width:100%;padding:15px;margin-bottom:13px;border-radius:12px;border:1px solid #334155;background:#0b1220;color:white;outline:none;font-size:14px}
+.input:focus{border-color:#60a5fa}
+button{border:0;cursor:pointer;color:white;font-weight:bold;border-radius:12px;padding:14px;background:linear-gradient(135deg,var(--blue),var(--purple));box-shadow:0 8px 25px #6366f155;transition:.2s}
+button:hover{filter:brightness(1.1)}
+.main-btn{width:100%;font-size:15px}
+.error{color:#f87171;font-size:13px;min-height:18px;margin:0 0 10px}
+.hidden{display:none!important}
+.footer{margin-top:24px;font-size:11px;color:#64748b}
+.clock{color:#38bdf8;font-size:14px;margin:18px 0}
+#menuPage{max-width:700px;padding:24px 20px;text-align:left}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.topbar .logo{font-size:23px;margin:0}
+.menu-button{width:45px;height:43px;padding:0;font-size:23px}
+.dashboard-title{font-size:22px;margin:10px 0 7px}
+.dashboard-sub{font-size:13px;color:var(--muted);margin-bottom:18px}
+.profile{padding:14px;background:#ffffff08;border:1px solid #ffffff15;border-radius:13px;margin-bottom:20px;font-size:13px;color:#cbd5e1;line-height:1.8}
+.section-title{font-size:14px;color:#60a5fa;margin:22px 0 12px;letter-spacing:1px}
+.feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.feature{min-width:0;padding:14px 12px;border:1px solid #ffffff17;background:rgba(255,255,255,.035);border-radius:15px}
+.feature.active{border-color:#3b82f677;background:#3b82f610}
+.feature-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.feature-icon{font-size:22px}.feature-name{font-size:13px;font-weight:bold;line-height:1.4}
+.feature-desc{font-size:10px;color:#94a3b8;line-height:1.5;margin-bottom:12px}
+.switch-row{display:flex;align-items:center;justify-content:space-between}
+.status-text{font-size:10px;color:#94a3b8}
+.feature.active .status-text{color:#4ade80}
+.switch{position:relative;width:42px;height:23px;display:inline-block}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;border-radius:30px;background:#334155;transition:.2s;cursor:pointer}
+.slider:before{content:"";position:absolute;width:17px;height:17px;left:3px;bottom:3px;background:white;border-radius:50%;transition:.2s}
+.switch input:checked+.slider{background:#2563eb}
+.switch input:checked+.slider:before{transform:translateX(19px)}
+.action-box{padding:15px;background:#ffffff08;border:1px solid #ffffff18;border-radius:14px;margin-top:12px}
+.action-box textarea,.action-box input{width:100%;padding:12px;border-radius:10px;border:1px solid #334155;background:#0b1220;color:white;outline:none;margin:8px 0}
+.action-box textarea{min-height:75px;resize:vertical}
+.action-box button{width:100%;margin-top:7px}
+.action-box p{font-size:11px;color:#94a3b8;line-height:1.6}
+.notice{padding:12px;border-radius:12px;background:#3b82f611;border:1px solid #3b82f644;color:#93c5fd;font-size:11px;line-height:1.6;margin-top:16px}
+#sidebar{position:fixed;inset:0;z-index:20;background:#0009;display:none}
+#sidebar.open{display:block}
+.side-panel{position:absolute;right:0;top:0;height:100%;width:min(280px,85%);padding:25px;background:#0b1020;border-left:1px solid #ffffff22;box-shadow:-15px 0 40px #0008}
+.side-panel h2{margin:20px 0 8px}.side-panel p{font-size:12px;color:#94a3b8;margin-bottom:25px}
+.side-btn{width:100%;display:block;margin-top:12px;text-align:left;background:#ffffff0a;border:1px solid #ffffff15;box-shadow:none}
+.logout-btn{background:linear-gradient(135deg,#dc2626,#991b1b)}
+.close-side{float:right;background:#ffffff10;box-shadow:none;padding:9px 13px}
+#demoOverlay{position:fixed;inset:0;z-index:30;background:#07090ef5;display:none;align-items:center;justify-content:center;padding:20px}
+#demoOverlay.open{display:flex}
+.overlay-box{width:100%;max-width:350px;text-align:center;padding:28px;border:1px solid #ffffff22;border-radius:20px;background:#111827}
+.overlay-box h2{margin:15px 0}.overlay-box p{color:#94a3b8;font-size:13px;line-height:1.6;margin-bottom:20px}
+#loading{position:fixed;inset:0;z-index:40;background:#07090e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+#loading.hidden{display:none!important}
+.loader{width:43px;height:43px;border:4px solid #334155;border-top-color:#60a5fa;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:480px){.card{padding:28px 19px}#menuPage{padding:20px 14px}.feature-grid{gap:9px}.feature{padding:12px 10px}}
+</style>
+</head>
+<body>
+<canvas id="matrix"></canvas><div class="glow one"></div><div class="glow two"></div>
+
+<div id="loading" class="hidden"><div class="loader"></div><h3>ZIER-X-RAT</h3><p id="loadingText" style="color:#94a3b8;font-size:13px">Memuat aplikasi...</p></div>
+
+<section class="card" id="loginPage">
+  <div class="badge">● SYSTEM ONLINE</div><h1 class="logo">ZIER-X-RAT</h1>
+  <p class="subtitle">Selamat datang! Masukkan username dan password untuk melanjutkan.</p>
+  <form id="loginForm">
+    <input class="input" id="username" type="text" placeholder="Masukkan Username" autocomplete="username" required>
+    <input class="input" id="password" type="password" placeholder="Masukkan Password" autocomplete="current-password" required>
+    <p class="error" id="error" aria-live="polite"></p>
+    <button class="main-btn" type="submit">LOGIN SEKARANG</button>
+  </form>
+  <div class="footer">ZIER-X-RAT © 2026</div>
+</section>
+
+<section class="card hidden" id="welcomePage">
+  <div class="badge">● LOGIN BERHASIL</div><h2>Hai kawan!</h2><h1 class="logo">ZIER-X-RAT</h1>
+  <p class="subtitle">Selamat datang di aplikasi ZIER-X-RAT. Nikmati aplikasinya dengan nyaman.</p>
+  <p id="welcomeUser" style="color:#60a5fa"></p><div class="clock" id="clock"></div>
+  <button class="main-btn" id="startButton" type="button">MULAI SEKARANG</button>
+  <div class="footer">Sistem siap digunakan</div>
+</section>
+
+<section class="card hidden" id="menuPage">
+  <div class="topbar"><h1 class="logo">ZIER-X-RAT</h1><button class="menu-button" id="openSidebarButton" type="button" aria-label="Buka menu">☰</button></div>
+  <div class="badge">● SYSTEM ACTIVE</div><h2 class="dashboard-title">CONTROL PANEL</h2>
+  <p class="dashboard-sub">Selamat datang di dashboard ZIER-X-RAT.</p>
+  <div class="profile">👤 Username: <span id="menuUser"></span><br>🕒 <span id="menuClock"></span><br>🛡️ Status: Online</div>
+
+  <h3 class="section-title">▸ DEVICE CONTROL</h3>
+  <div class="feature-grid" id="featureGrid">
+    <div class="feature"><div class="feature-head"><span class="feature-icon">🛡️</span><span class="feature-name">Anti Uninstall</span></div><p class="feature-desc">Demo status perlindungan aplikasi.</p><div class="switch-row"><span class="status-text">OFF</span><label class="switch"><input type="checkbox" data-name="Anti Uninstall"><span class="slider"></span></label></div></div>
+    <div class="feature"><div class="feature-head"><span class="feature-icon">🧊</span><span class="feature-name">Freeze Layar</span></div><p class="feature-desc">Simulasi layar beku di aplikasi ini.</p><div class="switch-row"><span class="status-text">OFF</span><label class="switch"><input type="checkbox" data-action="freeze"><span class="slider"></span></label></div></div>
+    <div class="feature"><div class="feature-head"><span class="feature-icon">📷</span><span class="feature-name">Live Camera</span></div><p class="feature-desc">Pratinjau kamera nonaktif; tidak ada akses kamera.</p><div class="switch-row"><span class="status-text">OFF</span><label class="switch"><input type="checkbox" data-name="Live Camera"><span class="slider"></span></label></div></div>
+    <div class="feature"><div class="feature-head"><span class="feature-icon">📱</span><span class="feature-name">Lock Device</span></div><p class="feature-desc">Simulasi tampilan kunci di aplikasi.</p><div class="switch-row"><span class="status-text">OFF</span><label class="switch"><input type="checkbox" data-action="lock"><span class="slider"></span></label></div></div>
+    <div class="feature"><div class="feature-head"><span class="feature-icon">🔒</span><span class="feature-name">Lock Aplikasi</span></div><p class="feature-desc">Simulasi mode kunci aplikasi.</p><div class="switch-row"><span class="status-text">OFF</span><label class="switch"><input type="checkbox" data-action="lock"><span class="slider"></span></label></div></div>
+    <div class="feature"><div class="feature-head"><span class="feature-icon">🖼️</span><span class="feature-name">Set Wallpaper</span></div><p class="feature-desc">Mengganti latar dashboard demo.</p><div class="switch-row"><span class="status-text">OFF</span><label class="switch"><input type="checkbox" data-action="wallpaper"><span class="slider"></span></label></div></div>
+    <div class="feature"><div class="feature-head"><span class="feature-icon">🖥️</span><span class="feature-name">Live Screen</span></div><p class="feature-desc">Status demo; tidak merekam layar.</p><div class="switch-row"><span class="status-text">OFF</span><label class="switch"><input type="checkbox" data-name="Live Screen"><span class="slider"></span></label></div></div>
+    <div class="feature"><div class="feature-head"><span class="feature-icon">📱</span><span class="feature-name">SMS Draft</span></div><p class="feature-desc">Buat draft SMS untuk dikirim manual.</p><div class="switch-row"><span class="status-text">OFF</span><label class="switch"><input type="checkbox" data-panel="smsPanel"><span class="slider"></span></label></div></div>
+    <div class="feature"><div class="feature-head"><span class="feature-icon">🦠</span><span class="feature-name">Prank Virus</span></div><p class="feature-desc">Efek visual virus palsu yang aman.</p><div class="switch-row"><span class="status-text">OFF</span><label class="switch"><input type="checkbox" data-action="virus"><span class="slider"></span></label></div></div>
+    <div class="feature"><div class="feature-head"><span class="feature-icon">🔊</span><span class="feature-name">Prank Suara</span></div><p class="feature-desc">Efek suara demo lokal.</p><div class="switch-row"><span class="status-text">OFF</span><label class="switch"><input type="checkbox" data-action="sound"><span class="slider"></span></label></div></div>
+    <div class="feature"><div class="feature-head"><span class="feature-icon">📨</span><span class="feature-name">Kirim Teks</span></div><p class="feature-desc">Buat teks untuk dibagikan sendiri.</p><div class="switch-row"><span class="status-text">OFF</span><label class="switch"><input type="checkbox" data-panel="textPanel"><span class="slider"></span></label></div></div>
+    <div class="feature"><div class="feature-head"><span class="feature-icon">🔔</span><span class="feature-name">Lock Device Suara</span></div><p class="feature-desc">Efek bunyi saat toggle demo aktif.</p><div class="switch-row"><span class="status-text">OFF</span><label class="switch"><input type="checkbox" data-action="sound"><span class="slider"></span></label></div></div>
+  </div>
+
+  <h3 class="section-title">▸ NGL TOOLS</h3>
+  <div class="feature"><div class="feature-head"><span class="feature-icon">💌</span><span class="feature-name">NGL Message Helper</span></div><p class="feature-desc">Tulis pesan lalu salin dan bagikan sendiri. Tidak ada pengiriman massal otomatis.</p><div class="action-box"><textarea id="nglText" placeholder="Tulis pesan NGL..."></textarea><button type="button" data-copy="nglText">SALIN PESAN</button></div></div>
+  <div id="smsPanel" class="action-box hidden"><h3>💬 SMS DRAFT</h3><input id="smsNumber" type="tel" placeholder="Nomor tujuan"><textarea id="smsText" placeholder="Tulis pesan SMS..."></textarea><p>Pesan dibuka di aplikasi SMS untuk diperiksa dan dikirim manual.</p><button type="button" id="openSmsButton">BUKA APLIKASI SMS</button></div>
+  <div id="textPanel" class="action-box hidden"><h3>📨 KIRIM TEKS</h3><textarea id="sendText" placeholder="Tulis teks yang ingin dibagikan..."></textarea><button type="button" data-copy="sendText">SALIN TEKS</button></div>
+  <div class="notice">⚠️ Ini adalah dashboard demo HTML. Fitur tidak mencegah uninstall, mengunci perangkat, mengakses kamera/layar, atau mengirim pesan otomatis. Tidak ada izin perangkat tersembunyi.</div>
+  <div class="footer" style="text-align:center">ZIER-X-RAT © 2026</div>
+</section>
+
+<div id="sidebar" aria-hidden="true"><div class="side-panel"><button class="close-side" id="closeSidebarButton" type="button">✕</button><h2 class="logo">ZIER-X-RAT</h2><p>Application Menu</p><button class="side-btn" id="dashboardButton" type="button">⌂ &nbsp; Dashboard</button><button class="side-btn" id="aboutButton" type="button">ⓘ &nbsp; Tentang Aplikasi</button><button class="side-btn logout-btn" id="logoutButton" type="button">↪ &nbsp; Logout</button><div class="footer">ZIER-X-RAT © 2026</div></div></div>
+
+<div id="demoOverlay"><div class="overlay-box"><div style="font-size:40px" id="overlayIcon">🔒</div><h2 id="overlayTitle">DEMO MODE</h2><p id="overlayText">Ini hanya simulasi di dalam aplikasi.</p><button class="main-btn" id="closeOverlayButton" type="button">KEMBALI</button></div></div>
+
+<script>
+(function(){
+  "use strict";
+  const $ = id => document.getElementById(id);
+  let audioContext = null;
+
+  function playTone(){
+    try{
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if(!AudioCtx) return;
+      audioContext = audioContext || new AudioCtx();
+      if(audioContext.state === "suspended") audioContext.resume();
+      const oscillator = audioContext.createOscillator();
+      const gain = audioContext.createGain();
+      oscillator.connect(gain); gain.connect(audioContext.destination);
+      oscillator.frequency.value = 650;
+      gain.gain.setValueAtTime(0.06,audioContext.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001,audioContext.currentTime+0.14);
+      oscillator.start(); oscillator.stop(audioContext.currentTime+0.14);
+    }catch(err){ /* audio opsional */ }
+  }
+
+  function showLoading(message){
+    $("loadingText").textContent = message || "Memuat aplikasi...";
+    $("loading").classList.remove("hidden");
+  }
+  function hideLoading(){ $("loading").classList.add("hidden"); }
+
+  $("loginForm").addEventListener("submit",function(event){
+    event.preventDefault();
+    const username = $("username").value.trim();
+    const password = $("password").value;
+    if(!username || !password){
+      $("error").textContent = "Username dan password wajib diisi!";
+      return;
+    }
+    $("error").textContent = "";
+    showLoading("Memverifikasi data...");
+    window.setTimeout(function(){
+      $("loginPage").classList.add("hidden");
+      $("welcomePage").classList.remove("hidden");
+      $("welcomeUser").textContent = "Login sebagai: " + username;
+      updateClock();
+      hideLoading();
+    },350);
+  });
+
+  $("startButton").addEventListener("click",function(){
+    showLoading("Membuka dashboard...");
+    window.setTimeout(function(){
+      $("welcomePage").classList.add("hidden");
+      $("menuPage").classList.remove("hidden");
+      $("menuUser").textContent = $("username").value.trim();
+      updateClock();
+      hideLoading();
+    },250);
+  });
+
+  function updateClock(){
+    const now = new Date();
+    const date = now.toLocaleDateString("id-ID");
+    const time = now.toLocaleTimeString("id-ID");
+    $("clock").textContent = date + " • " + time;
+    $("menuClock").textContent = date + " • " + time;
+  }
+  updateClock();
+  window.setInterval(updateClock,1000);
+
+  function openSidebar(){
+    $("sidebar").classList.add("open");
+    $("sidebar").setAttribute("aria-hidden","false");
+  }
+  function closeSidebar(){
+    $("sidebar").classList.remove("open");
+    $("sidebar").setAttribute("aria-hidden","true");
+  }
+  $("openSidebarButton").addEventListener("click",openSidebar);
+  $("closeSidebarButton").addEventListener("click",closeSidebar);
+  $("sidebar").addEventListener("click",function(event){
+    if(event.target === $("sidebar")) closeSidebar();
+  });
+  $("dashboardButton").addEventListener("click",closeSidebar);
+  $("aboutButton").addEventListener("click",function(){
+    closeSidebar();
+    alert("ZIER-X-RAT\\nDashboard Demo\\n© 2026");
+  });
+  $("logoutButton").addEventListener("click",function(){
+    closeSidebar();
+    closeOverlay();
+    $("menuPage").classList.add("hidden");
+    $("welcomePage").classList.add("hidden");
+    $("loginPage").classList.remove("hidden");
+    $("username").value = "";
+    $("password").value = "";
+    $("error").textContent = "";
+  });
+
+  function showOverlay(icon,title,message){
+    $("overlayIcon").textContent = icon;
+    $("overlayTitle").textContent = title;
+    $("overlayText").textContent = message;
+    $("demoOverlay").classList.add("open");
+  }
+  function closeOverlay(){ $("demoOverlay").classList.remove("open"); }
+  $("closeOverlayButton").addEventListener("click",closeOverlay);
+
+  document.querySelectorAll("#featureGrid input[type=checkbox]").forEach(function(input){
+    input.addEventListener("change",function(){
+      const feature = input.closest(".feature");
+      const status = feature.querySelector(".status-text");
+      const isOn = input.checked;
+      status.textContent = isOn ? "ON" : "OFF";
+      feature.classList.toggle("active",isOn);
+      const action = input.dataset.action;
+      const panel = input.dataset.panel;
+      if(panel){
+        $(panel).classList.toggle("hidden",!isOn);
+        return;
+      }
+      if(!isOn) return;
+      if(action === "freeze") showOverlay("🧊","FREEZE DEMO","Ini hanya simulasi layar beku di dalam halaman.");
+      else if(action === "lock") showOverlay("🔒","LOCK DEMO","Ini bukan kunci perangkat sungguhan.");
+      else if(action === "virus") showOverlay("🦠","VIRUS PALSU","Tenang, ini hanya efek visual prank.");
+      else if(action === "wallpaper") document.body.style.background = "linear-gradient(135deg,#101b38,#281044)";
+      else if(action === "sound") playTone();
+    });
+  });
+
+  document.querySelectorAll("[data-copy]").forEach(function(button){
+    button.addEventListener("click",async function(){
+      const field = $(button.dataset.copy);
+      const value = field.value.trim();
+      if(!value){ alert("Tulis pesan terlebih dahulu!"); return; }
+      try{
+        if(navigator.clipboard && window.isSecureContext){
+          await navigator.clipboard.writeText(value);
+          alert("Teks berhasil disalin!");
+        }else{
+          field.focus(); field.select();
+          const copied = document.execCommand("copy");
+          alert(copied ? "Teks berhasil disalin!" : "Silakan salin teks secara manual.");
+        }
+      }catch(err){ alert("Tidak bisa menyalin otomatis. Silakan salin teks secara manual."); }
+    });
+  });
+
+  $("openSmsButton").addEventListener("click",function(){
+    const number = $("smsNumber").value.trim();
+    const message = $("smsText").value.trim();
+    if(!number || !message){ alert("Isi nomor dan pesan SMS terlebih dahulu!"); return; }
+    window.location.href = "sms:" + encodeURIComponent(number) + "?body=" + encodeURIComponent(message);
+  });
+
+  // Matriks latar belakang: efek visual dekoratif.
+  const canvas = $("matrix");
+  const ctx = canvas.getContext ? canvas.getContext("2d") : null;
+  let drops = [];
+  function resizeMatrix(){
+    if(!ctx) return;
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    drops = Array(Math.ceil(canvas.width/16)).fill(1);
+  }
+  function drawMatrix(){
+    if(!ctx) return;
+    ctx.fillStyle = "rgba(7,9,14,0.10)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = "#3b82f6";
+    ctx.font = "14px monospace";
+    drops.forEach(function(y,index){
+      const char = String.fromCharCode(0x30A0 + Math.random()*96);
+      ctx.fillText(char,index*16,y*16);
+      if(y*16 > canvas.height && Math.random() > 0.975) drops[index] = 0;
+      drops[index]++;
+    });
+  }
+  resizeMatrix();
+  window.addEventListener("resize",resizeMatrix);
+  window.setInterval(drawMatrix,70);
+
+  // Klik tombol menghasilkan bunyi pendek bila audio didukung.
+  document.querySelectorAll("button").forEach(function(button){
+    button.addEventListener("click",playTone);
+  });
+})();
+</script>
+</body>
+</html>
